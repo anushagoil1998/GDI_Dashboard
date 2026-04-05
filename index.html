@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KPI Performance Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f5f3;color:#1a1a1a;min-height:100vh;padding:2rem 1rem;}
+.page{max-width:860px;margin:0 auto;}
+.header{margin-bottom:2rem;}
+.header h1{font-size:22px;font-weight:600;color:#1a1a1a;margin-bottom:4px;}
+.header p{font-size:13px;color:#888;}
+.section-label{font-size:11px;font-weight:600;color:#888;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:12px;}
+.kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px;}
+.kpi-card{background:#fff;border-radius:10px;padding:16px;border:0.5px solid #e5e5e5;}
+.kpi-label{font-size:12px;color:#888;margin-bottom:6px;}
+.kpi-count{font-size:24px;font-weight:600;color:#1a1a1a;margin-bottom:2px;}
+.kpi-pct{font-size:13px;font-weight:600;}
+.chart-wrap{position:relative;width:100%;height:200px;margin:12px 0;background:#fff;border-radius:10px;border:0.5px solid #e5e5e5;padding:16px;}
+.takeaway{border-left:3px solid;padding:10px 14px;margin:12px 0 28px;font-size:13px;line-height:1.65;}
+.t-green{border-color:#1D9E75;background:#f0faf6;color:#085041;}
+.t-blue{border-color:#378ADD;background:#eef6fd;color:#0C447C;}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:#666;margin-bottom:10px;}
+.legend span{display:flex;align-items:center;gap:5px;}
+.dot{width:10px;height:10px;border-radius:2px;display:inline-block;}
+.quad-table{width:100%;border-collapse:collapse;font-size:13px;background:#fff;border-radius:10px;border:0.5px solid #e5e5e5;overflow:hidden;}
+.quad-table th{font-size:11px;font-weight:600;color:#888;padding:10px 12px;text-align:center;border-bottom:0.5px solid #e5e5e5;line-height:1.4;}
+.quad-table th.row-h{text-align:left;}
+.quad-table td{padding:12px;text-align:center;border-bottom:0.5px solid #e5e5e5;vertical-align:middle;}
+.quad-table td.row-h{text-align:left;}
+.quad-table tr:last-child td{border-bottom:none;}
+.pill{display:inline-block;border-radius:4px;padding:3px 10px;font-size:12px;font-weight:600;}
+.p-high{background:#E1F5EE;color:#085041;}
+.p-low{background:#FCEBEB;color:#501313;}
+.p-avg{background:#E6F1FB;color:#0C447C;}
+.pct-val{font-size:15px;font-weight:600;color:#1a1a1a;}
+.pct-zero{font-size:15px;font-weight:600;color:#ccc;}
+.col-hihi{background:rgba(29,158,117,0.05);}
+.col-lolo{background:rgba(226,75,74,0.05);}
+.col-hilo{background:rgba(239,159,39,0.05);}
+.col-lohi{background:rgba(55,138,221,0.05);}
+.footer{margin-top:1rem;font-size:11px;color:#aaa;text-align:center;}
+.bucket-header{display:flex;align-items:flex-start;gap:12px;border-radius:10px;padding:12px 16px;margin-bottom:10px;}
+.bucket-dot{flex-shrink:0;width:10px;height:10px;border-radius:50%;margin-top:4px;}
+.act-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:18px;}
+.act-card{background:#fff;border-radius:10px;border:0.5px solid #e5e5e5;padding:14px;}
+.act-name{font-size:12px;font-weight:600;color:#1a1a1a;margin-bottom:2px;}
+.act-full{font-size:11px;color:#aaa;margin-bottom:12px;line-height:1.4;}
+.q-row{margin-bottom:8px;}
+.q-label-row{display:flex;justify-content:space-between;font-size:10px;color:#999;margin-bottom:3px;}
+.q-bar-bg{height:5px;background:#f0f0f0;border-radius:3px;}
+.q-bar-fill{height:5px;border-radius:3px;opacity:0.85;}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <h1>KPI Performance Dashboard</h1>
+    <p>Total population: 31,356 &nbsp;·&nbsp; All figures shown as % of segment</p>
+  </div>
+
+  <!-- SECTION 1: OVERALL KPI -->
+  <p class="section-label">Overall performance distribution</p>
+  <div class="legend">
+    <span><span class="dot" style="background:#1D9E75"></span>High performing</span>
+    <span><span class="dot" style="background:#888780"></span>Average</span>
+    <span><span class="dot" style="background:#E24B4A"></span>Low performing</span>
+    <span><span class="dot" style="background:#EF9F27"></span>Insufficient data</span>
+  </div>
+  <div class="kpi-grid">
+    <div class="kpi-card"><p class="kpi-label">High performing</p><p class="kpi-count">7,682</p><p class="kpi-pct" style="color:#1D9E75">24%</p></div>
+    <div class="kpi-card"><p class="kpi-label">Average</p><p class="kpi-count">15,356</p><p class="kpi-pct" style="color:#888780">49%</p></div>
+    <div class="kpi-card"><p class="kpi-label">Low performing</p><p class="kpi-count">7,684</p><p class="kpi-pct" style="color:#E24B4A">25%</p></div>
+    <div class="kpi-card"><p class="kpi-label">Insufficient data</p><p class="kpi-count">634</p><p class="kpi-pct" style="color:#EF9F27">2%</p></div>
+  </div>
+  <div class="chart-wrap"><canvas id="kpiChart"></canvas></div>
+  <div class="takeaway t-green">
+    Nearly half the population (49%) sits in the average band, with high and low performers almost perfectly balanced at 24% and 25%. The near-symmetry suggests meaningful opportunity to shift average performers upward — a small intervention could meaningfully move the needle.
+  </div>
+
+  <!-- SECTION 2: QUADRANT BREAKDOWN -->
+  <p class="section-label">Quadrant breakdown — impact vs efficiency</p>
+  <table class="quad-table">
+    <thead>
+      <tr>
+        <th class="row-h">Segment</th>
+        <th class="col-hihi">High impact<br>High efficiency</th>
+        <th class="col-lolo">Low impact<br>Low efficiency</th>
+        <th class="col-hilo">High impact<br>Low efficiency</th>
+        <th class="col-lohi">Low impact<br>High efficiency</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="row-h"><span class="pill p-high">High performing</span></td>
+        <td class="col-hihi"><span class="pct-val">70%</span></td>
+        <td class="col-lolo"><span class="pct-zero">—</span></td>
+        <td class="col-hilo"><span class="pct-val">16%</span></td>
+        <td class="col-lohi"><span class="pct-val">1%</span></td>
+      </tr>
+      <tr>
+        <td class="row-h"><span class="pill p-low">Low performing</span></td>
+        <td class="col-hihi"><span class="pct-zero">—</span></td>
+        <td class="col-lolo"><span class="pct-val">80%</span></td>
+        <td class="col-hilo"><span class="pct-val">1%</span></td>
+        <td class="col-lohi"><span class="pct-val">5%</span></td>
+      </tr>
+      <tr>
+        <td class="row-h"><span class="pill p-avg">Average</span></td>
+        <td class="col-hihi"><span class="pct-val">30%</span></td>
+        <td class="col-lolo"><span class="pct-val">20%</span></td>
+        <td class="col-hilo"><span class="pct-val">57%</span></td>
+        <td class="col-lohi"><span class="pct-val">92%</span></td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="takeaway t-blue" style="margin-top:14px;">
+    High and low performers show strong quadrant concentration — 70% of high performers sit in High Impact–High Efficiency, while 80% of low performers cluster in Low Impact–Low Efficiency. The average segment spreads widely, especially in High Impact–Low Efficiency (57%) and Low Impact–High Efficiency (92%) — indicating latent potential that targeted interventions could unlock.
+  </div>
+
+  <!-- SECTION 3: DISTRICT DRILL-DOWN -->
+  <p class="section-label">District drill-down — top 10 by unit count</p>
+  <p style="font-size:13px;color:#666;margin-bottom:16px;line-height:1.6;">The same districts appear in the top ranks across all four quadrants — confirming that <strong>geography is not a key driver</strong> of performance. A district's rank in one quadrant closely mirrors its rank in others.</p>
+  <div id="district-table-wrap"></div>
+  <div class="takeaway t-blue" style="margin-top:14px;">
+    The top 10 districts by unit count are nearly identical across all four quadrants. Anantnag, Kulgam, Baramulla, Budgam, and Pulwama consistently appear near the top regardless of performance category — indicating that what separates quadrants is not where units are located, but other underlying factors.
+  </div>
+
+  <!-- SECTION 4: ACTIVITY ANALYSIS -->
+  <p class="section-label" style="margin-top:2rem;">Activity analysis — what drives performance?</p>
+  <p style="font-size:13px;color:#666;margin-bottom:16px;line-height:1.6;">Since geography is not a differentiator, activities were analysed next. Activities fall into three distinct buckets based on where they concentrate across quadrants.</p>
+
+  <!-- Structurally strong -->
+  <div class="bucket-header" style="background:#E1F5EE;">
+    <div class="bucket-dot" style="background:#1D9E75;"></div>
+    <div>
+      <div style="font-size:13px;font-weight:600;color:#085041;margin-bottom:2px;">Structurally strong</div>
+      <div style="font-size:12px;color:#0F6E56;">Concentrated in stronger quadrants — activity design drives better outcomes</div>
+    </div>
+  </div>
+  <div class="act-cards">
+    <div class="act-card">
+      <p class="act-name">Varietal demonstration</p>
+      <p class="act-full">Application for varietal demonstration plot</p>
+      <div class="q-row"><div class="q-label-row"><span>Hi Impact / Hi Efficiency</span><span style="color:#1D9E75;font-weight:600;">330 (100%)</span></div><div class="q-bar-bg"><div class="q-bar-fill" style="width:100%;background:#1D9E75;"></div></div></div>
+      <div class="q-row"><div class="q-label-row"><span>Lo Impact / Lo Efficiency</span><span style="color:#ccc;font-weight:600;">—</span></div><div class="q-bar-bg"></div></div>
+      <div class="q-row"><div class="q-label-row"><span>Hi Impact / Lo Efficiency</span><span style="color:#ccc;font-weight:600;">—</span></div><div class="q-bar-bg"></div></div>
+      <div class="q-row"><div class="q-label-row"><span>Lo Impact / Hi Efficiency</span><span style="color:#ccc;font-weight:600;">—</span></div><div class="q-bar-bg"></div></div>
+    </div>
+    <div class="act-card">
+      <p class="act-name">CSP Registration</p>
+      <p class="act-full">Application for Registration of CSP – Individual</p>
+      <div class="q-row"><div class="q-label-row"><span>Hi Impact / Hi Efficiency</span><span style="color:#1D9E75;font-weight:600;">392 (65%)</span></div><div class="q-bar-bg"><div class="q-bar-fill" style="width:65%;background:#1D9E75;"></div></div></div>
+      <div class="q-row"><div class="q-label-row"><span>Lo Impact / Lo Efficiency</span><span style="color:#ccc;font-weight:600;">—</span></div><div class="q-bar-bg"></div></div>
+      <div class="q-row"><div class="q-label-row"><span>Hi Impact / Lo Efficiency</span><span style="color:#ccc;font-weight:600;">—</span></div><div class="q-bar-bg"></div></div>
+      <div class="q-row"><div class="q-label-row"><span>Lo Impact / Hi Efficiency</span><span style="color:#378ADD;font-weight:600;">215 (35%)</span></div><div class="q-bar-bg"><div class="q-bar-fill" style="width:35%;background:#378ADD;"></div></div></div>
+    </div>
+  </div>
+
+  <!-- Execution-sensitive -->
+  <div class="bucket-header" style="background:#FAEEDA;">
+    <div class="bucket-dot" style="background:#EF9F27;"></div>
+    <div>
+      <div style="font-size:13px;font-weight:600;color:#633806;margin-bottom:2px;">Execution-sensitive</div>
+      <div style="font-size:12px;color:#854F0B;">Spread evenly across quadrants — implementation quality is the differentiator, not the activity itself</div>
+    </div>
+  </div>
+  <div class="act-cards">
+    <div class="act-card">
+      <p class="act-name">Farm Machinery</p>
+      <p class="act-full">Application for availing Farm Machinery</p>
+      <div class="q-row"><div class="q-label-row"><span>Hi Impact / Hi Efficiency</span><span style="color:#1D9E75;font-weight:600;">774 (36%)</span></div><div class="q-bar-bg"><div class="q-bar-fill" style="width:36%;background:#1D9E75;"></div></div></div>
+      <div class="q-row"><div class="q-label-row"><span>Lo Impact / Lo Efficiency</span><span style="color:#E24B4A;font-weight:600;">695 (32%)</span></div><div class="q-bar-bg"><div class="q-bar-fill" style="width:32%;background:#E24B4A;"></div></div></div>
+      <div class="q-row"><div class="q-label-row"><span>Hi Impact / Lo Efficiency</span><span style="color:#EF9F27;font-weight:600;">673 (31%)</span></div><div class="q-bar-bg"><div class="q-bar-fill" style="width:31%;background:#EF9F27;"></div></div></div>
+      <div class="q-row"><div class="q-label-row"><span>Lo Impact / Hi Efficiency</span><span style="color:#ccc;font-weight:600;">—</span></div><div class="q-bar-bg"></div></div>
+    </div>
+  </div>
+
+  <!-- Structurally weak -->
+  <div class="bucket-header" style="background:#FCEBEB;">
+    <div class="bucket-dot" style="background:#E24B4A;"></div>
+    <div>
+      <div style="font-size:13px;font-weight:600;color:#501313;margin-bottom:2px;">Structurally weak</div>
+      <div style="font-size:12px;color:#A32D2D;">Concentrated in weaker quadrants — activity structure limits outcomes regardless of execution</div>
+    </div>
+  </div>
+  <div class="act-cards">
+    <div class="act-card">
+      <p class="act-name">IFS / ILS</p>
+      <p class="act-full">Adoption &amp; promotion of Integrated Farming System / Integrated Livelihood Systems</p>
+      <div class="q-row"><div class="q-label-row"><span>Hi Impact / Hi Efficiency</span><span style="color:#ccc;font-weight:600;">—</span></div><div class="q-bar-bg"></div></div>
+      <div class="q-row"><div class="q-label-row"><span>Lo Impact / Lo Efficiency</span><span style="color:#E24B4A;font-weight:600;">218 (100%)</span></div><div class="q-bar-bg"><div class="q-bar-fill" style="width:100%;background:#E24B4A;"></div></div></div>
+      <div class="q-row"><div class="q-label-row"><span>Hi Impact / Lo Efficiency</span><span style="color:#ccc;font-weight:600;">—</span></div><div class="q-bar-bg"></div></div>
+      <div class="q-row"><div class="q-label-row"><span>Lo Impact / Hi Efficiency</span><span style="color:#ccc;font-weight:600;">—</span></div><div class="q-bar-bg"></div></div>
+    </div>
+    <div class="act-card">
+      <p class="act-name">Fodder Development</p>
+      <p class="act-full">Development of Fodder Resources – HADP Horti-Pasture &amp; Inter-Cropping</p>
+      <div class="q-row"><div class="q-label-row"><span>Hi Impact / Hi Efficiency</span><span style="color:#ccc;font-weight:600;">—</span></div><div class="q-bar-bg"></div></div>
+      <div class="q-row"><div class="q-label-row"><span>Lo Impact / Lo Efficiency</span><span style="color:#E24B4A;font-weight:600;">353 (57%)</span></div><div class="q-bar-bg"><div class="q-bar-fill" style="width:57%;background:#E24B4A;"></div></div></div>
+      <div class="q-row"><div class="q-label-row"><span>Hi Impact / Lo Efficiency</span><span style="color:#ccc;font-weight:600;">—</span></div><div class="q-bar-bg"></div></div>
+      <div class="q-row"><div class="q-label-row"><span>Lo Impact / Hi Efficiency</span><span style="color:#378ADD;font-weight:600;">264 (43%)</span></div><div class="q-bar-bg"><div class="q-bar-fill" style="width:43%;background:#378ADD;"></div></div></div>
+    </div>
+  </div>
+
+  <div class="takeaway t-blue">
+    Activity type is a stronger predictor of performance than geography. Varietal Demonstration and CSP Registration are structurally strong — they never appear in weak quadrants, and the majority of their units sit in Hi Impact–Hi Efficiency. IFS/ILS and Fodder Development are structurally weak — they never produce high impact regardless of where or how they are delivered. Farm Machinery is the exception: spread almost evenly across three quadrants, its outcomes are determined by how it is implemented, not the activity itself.
+  </div>
+
+  <!-- SECTION 5: LMS -->
+  <p class="section-label" style="margin-top:2rem;">LMS training — does completion improve outcomes?</p>
+  <p style="font-size:13px;color:#666;margin-bottom:16px;line-height:1.6;">Training completion was evaluated at the activity-bucket level to assess whether execution quality influences outcomes. <em>Ref: LMS_Drivers</em></p>
+
+  <div style="background:#fff;border-radius:10px;border:0.5px solid #e5e5e5;padding:16px;margin-bottom:12px;">
+    <div class="legend" style="margin-bottom:16px;">
+      <span><span class="dot" style="background:#1a1a1a;"></span>No training</span>
+      <span><span class="dot" style="background:#888780;opacity:0.4;"></span>Training completed</span>
+    </div>
+    <div style="position:relative;width:100%;height:260px;"><canvas id="lmsChart"></canvas></div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px;">
+    <div class="kpi-card">
+      <p class="kpi-label">Execution-sensitive</p>
+      <p style="font-size:12px;color:#888;margin-bottom:8px;">Avg performance score</p>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+        <span style="font-size:11px;color:#888;width:80px;">No training</span>
+        <span style="font-size:15px;font-weight:600;color:#1a1a1a;">0.498</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+        <span style="font-size:11px;color:#888;width:80px;">Trained</span>
+        <span style="font-size:15px;font-weight:600;color:#1a1a1a;">0.502</span>
+      </div>
+      <div style="font-size:12px;font-weight:600;color:#EF9F27;">+0.004 ↑</div>
+    </div>
+    <div class="kpi-card">
+      <p class="kpi-label">Structurally strong</p>
+      <p style="font-size:12px;color:#888;margin-bottom:8px;">Avg performance score</p>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+        <span style="font-size:11px;color:#888;width:80px;">No training</span>
+        <span style="font-size:15px;font-weight:600;color:#1a1a1a;">0.567</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+        <span style="font-size:11px;color:#888;width:80px;">Trained</span>
+        <span style="font-size:15px;font-weight:600;color:#1a1a1a;">0.574</span>
+      </div>
+      <div style="font-size:12px;font-weight:600;color:#1D9E75;">+0.007 ↑</div>
+    </div>
+    <div class="kpi-card">
+      <p class="kpi-label">Structurally weak</p>
+      <p style="font-size:12px;color:#888;margin-bottom:8px;">Avg performance score</p>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+        <span style="font-size:11px;color:#888;width:80px;">No training</span>
+        <span style="font-size:15px;font-weight:600;color:#1a1a1a;">0.332</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+        <span style="font-size:11px;color:#888;width:80px;">Trained</span>
+        <span style="font-size:15px;font-weight:600;color:#1a1a1a;">0.320</span>
+      </div>
+      <div style="font-size:12px;font-weight:600;color:#E24B4A;">-0.012 ↓</div>
+    </div>
+  </div>
+
+  <div class="takeaway t-blue">
+    LMS training shows modest improvement for execution-sensitive and structurally strong activities, suggesting it plays a supporting role where execution quality matters. However, it does not offset structural weaknesses — for structurally weak activities, training completion is associated with a slight drop, reinforcing that the bottleneck is activity design, not delivery capability.
+  </div>
+
+  <!-- SECTION 6: RECOMMENDATIONS -->
+  <p class="section-label" style="margin-top:2rem;">Implications & recommendations</p>
+  <p style="font-size:13px;color:#666;margin-bottom:16px;line-height:1.6;">Quadrants define the action; activity and LMS findings guide implementation.</p>
+
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:24px;">
+
+    <div style="background:#fff;border-radius:10px;border:0.5px solid #e5e5e5;padding:16px;border-top:3px solid #1D9E75;">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+        <span style="font-size:11px;font-weight:600;background:#E1F5EE;color:#085041;padding:3px 8px;border-radius:4px;">Hi Impact – Hi Efficiency</span>
+      </div>
+      <p style="font-size:13px;font-weight:600;color:#1a1a1a;margin-bottom:6px;">Scale & replicate</p>
+      <p style="font-size:12px;color:#555;line-height:1.6;">Prioritise these activity types for future subsidy allocation. Use beneficiary and activity profiles as the benchmark for replication across districts. Consider reallocating resources from structurally weak activities toward these.</p>
+    </div>
+
+    <div style="background:#fff;border-radius:10px;border:0.5px solid #e5e5e5;padding:16px;border-top:3px solid #EF9F27;">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+        <span style="font-size:11px;font-weight:600;background:#FAEEDA;color:#633806;padding:3px 8px;border-radius:4px;">Hi Impact – Low Efficiency</span>
+      </div>
+      <p style="font-size:13px;font-weight:600;color:#1a1a1a;margin-bottom:6px;">Retain & fix efficiency</p>
+      <p style="font-size:12px;color:#555;line-height:1.6;">Retain high-impact interventions but address the efficiency gap through subsidy redesign, tighter cost norms, or targeted execution support. The impact potential is there — delivery needs strengthening.</p>
+    </div>
+
+    <div style="background:#fff;border-radius:10px;border:0.5px solid #e5e5e5;padding:16px;border-top:3px solid #378ADD;">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+        <span style="font-size:11px;font-weight:600;background:#E6F1FB;color:#0C447C;padding:3px 8px;border-radius:4px;">Lo Impact – Hi Efficiency</span>
+      </div>
+      <p style="font-size:13px;font-weight:600;color:#1a1a1a;margin-bottom:6px;">Strengthen realisation</p>
+      <p style="font-size:12px;color:#555;line-height:1.6;">Delivery is efficient but impact is not being realised. Strengthen market linkages and scale support to convert operational efficiency into outcomes. These are viable interventions with weak realisation, not weak design.</p>
+    </div>
+
+    <div style="background:#fff;border-radius:10px;border:0.5px solid #e5e5e5;padding:16px;border-top:3px solid #E24B4A;">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+        <span style="font-size:11px;font-weight:600;background:#FCEBEB;color:#501313;padding:3px 8px;border-radius:4px;">Lo Impact – Lo Efficiency</span>
+      </div>
+      <p style="font-size:13px;font-weight:600;color:#1a1a1a;margin-bottom:6px;">Reassess & deprioritise</p>
+      <p style="font-size:12px;color:#555;line-height:1.6;">Reassess, redesign, or deprioritise structurally weak interventions. Training alone will not fix these — the bottleneck is activity design. Resources freed up here are better redeployed toward high-performing activity types.</p>
+    </div>
+
+  </div>
+
+  <div class="footer" style="margin-top:2rem;">Percentages within each KPI segment row. Totals may not sum to 100% due to rounding.</div>
+</div>
+
+<script>
+// KPI bar chart
+new Chart(document.getElementById('kpiChart'),{
+  type:'bar',
+  data:{
+    labels:['High performing','Average','Low performing','Insufficient data'],
+    datasets:[{data:[24,49,25,2],backgroundColor:['#1D9E75','#888780','#E24B4A','#EF9F27'],borderRadius:4,barThickness:40}]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>' '+ctx.parsed.y+'%'}}},
+    scales:{
+      x:{grid:{display:false},ticks:{font:{size:12}}},
+      y:{beginAtZero:true,max:60,ticks:{callback:v=>v+'%',font:{size:11}},grid:{color:'rgba(0,0,0,0.06)'}}
+    }
+  }
+});
+
+// LMS chart
+new Chart(document.getElementById('lmsChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Execution-sensitive', 'Structurally strong', 'Structurally weak'],
+    datasets: [
+      {
+        label: 'No training',
+        data: [0.498, 0.567, 0.332],
+        backgroundColor: '#1a1a1a',
+        borderRadius: 4,
+        barThickness: 28
+      },
+      {
+        label: 'Training completed',
+        data: [0.502, 0.574, 0.320],
+        backgroundColor: 'rgba(136,135,128,0.4)',
+        borderRadius: 4,
+        barThickness: 28
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: ctx => ' ' + ctx.dataset.label + ': ' + ctx.parsed.y.toFixed(3) } }
+    },
+    scales: {
+      x: { grid: { display: false }, ticks: { font: { size: 12 } } },
+      y: {
+        min: 0.28, max: 0.62,
+        ticks: { callback: v => v.toFixed(2), font: { size: 11 } },
+        grid: { color: 'rgba(0,0,0,0.06)' }
+      }
+    }
+  }
+});
+const quadrantData=[
+  {short:"Hi Impact / Hi Efficiency",color:"#1D9E75",districts:[{n:"ANANTNAG",c:1054},{n:"KULGAM",c:787},{n:"BARAMULLA",c:645},{n:"UDHAMPUR",c:550},{n:"BUDGAM",c:540},{n:"PULWAMA",c:436},{n:"KUPWARA",c:435},{n:"JAMMU",c:391},{n:"GANDERBAL",c:362},{n:"BANDIPORA",c:337}]},
+  {short:"Lo Impact / Lo Efficiency",color:"#E24B4A",districts:[{n:"ANANTNAG",c:978},{n:"KULGAM",c:730},{n:"UDHAMPUR",c:622},{n:"BARAMULLA",c:587},{n:"BUDGAM",c:489},{n:"PULWAMA",c:440},{n:"JAMMU",c:425},{n:"KUPWARA",c:386},{n:"KATHUA",c:352},{n:"GANDERBAL",c:338}]},
+  {short:"Hi Impact / Lo Efficiency",color:"#EF9F27",districts:[{n:"ANANTNAG",c:649},{n:"UDHAMPUR",c:552},{n:"KULGAM",c:479},{n:"BARAMULLA",c:371},{n:"JAMMU",c:356},{n:"DODA",c:320},{n:"BUDGAM",c:318},{n:"KATHUA",c:316},{n:"KUPWARA",c:267},{n:"RAJOURI",c:267}]},
+  {short:"Lo Impact / Hi Efficiency",color:"#378ADD",districts:[{n:"ANANTNAG",c:912},{n:"KULGAM",c:678},{n:"BARAMULLA",c:587},{n:"BUDGAM",c:488},{n:"KUPWARA",c:383},{n:"PULWAMA",c:376},{n:"GANDERBAL",c:304},{n:"BANDIPORA",c:297},{n:"UDHAMPUR",c:245},{n:"SHOPIAN",c:222}]}
+];
+
+const rankMap={};
+quadrantData.forEach(q=>{q.districts.forEach((d,i)=>{if(!rankMap[d.n])rankMap[d.n]={};rankMap[d.n][q.short]=i+1;});});
+const allDistricts=[...new Set(quadrantData.flatMap(q=>q.districts.map(d=>d.n)))];
+
+let html=`<div style="overflow-x:auto;"><table class="quad-table"><thead><tr><th class="row-h" style="font-size:11px;">District</th>`;
+quadrantData.forEach(q=>{html+=`<th style="font-size:10px;color:${q.color};padding:10px 8px;">${q.short}</th>`;});
+html+=`</tr></thead><tbody>`;
+
+allDistricts.forEach(name=>{
+  const ranks=quadrantData.map(q=>rankMap[name]?.[q.short]||null);
+  const allPresent=ranks.every(r=>r!==null);
+  html+=`<tr style="${allPresent?'background:#fffdf5;':''}">`;
+  html+=`<td class="row-h" style="font-size:12px;font-weight:${allPresent?'600':'400'};">
+    ${allPresent?'<span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#EF9F27;margin-right:6px;vertical-align:middle;"></span>':'<span style="display:inline-block;width:6px;margin-right:6px;"></span>'}
+    ${name.charAt(0)+name.slice(1).toLowerCase()}
+  </td>`;
+  quadrantData.forEach(q=>{
+    const r=rankMap[name]?.[q.short]||null;
+    if(r){
+      const op=r<=3?'1':r<=6?'0.55':'0.3';
+      html+=`<td style="padding:10px 8px;border-bottom:0.5px solid #f0f0f0;text-align:center;"><span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:${q.color};opacity:${op};color:#fff;font-weight:600;font-size:11px;">${r}</span></td>`;
+    } else {
+      html+=`<td style="padding:10px 8px;border-bottom:0.5px solid #f0f0f0;text-align:center;color:#ddd;">—</td>`;
+    }
+  });
+  html+=`</tr>`;
+});
+html+=`</tbody><tfoot><tr><td colspan="5" style="padding:10px 14px;font-size:11px;color:#aaa;"><span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#EF9F27;margin-right:6px;vertical-align:middle;"></span>Highlighted rows appear in top 10 across all four quadrants</td></tr></tfoot></table></div>`;
+document.getElementById('district-table-wrap').innerHTML=html;
+</script>
+</body>
+</html>
